@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<title>Kuis PAS Agama Islam Kelas 2</title>
+<style>
+ body { font-family: Arial, sans-serif; padding: 20px; }
+ .soal { margin-bottom: 20px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+ .btn { padding: 10px 15px; background: green; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+ .btn:disabled { background: gray; }
+ .hasil { margin-top: 20px; padding: 15px; background: #eef; border-radius: 8px; }
+ .pembahasan { margin-top: 10px; background: #f9f9f9; padding: 10px; border-left: 4px solid blue; }
+</style>
+</head>
+<body>
+<h2>Kuis PAS Agama Islam Kelas 2</h2>
+<p>Waktu tersisa: <span id="timer">20:00</span></p>
+<hr>
+<div id="kuis"></div>
+<button class="btn" onclick="selesai()">Selesai</button>
+<div id="hasil"></div>
+
+<script>
+// ==========================
+// Soal + Kunci + Pembahasan
+// ==========================
+const soalData = [
+  {t:"Ucapan salam yang benar adalah ...", o:["Assalamualaikum","Amsalmkm","Salam aja"], k:0, p:"Ucapan salam yang benar adalah Assalamualaikum."},
+  {t:"Surah An-Nas berjumlah ... ayat", o:["3","6","7"], k:1, p:"Surah An-Nas memiliki 6 ayat."},
+  {t:"Asmaul Husna Al-Alim artinya ...", o:["Maha Melihat","Maha Mengetahui","Maha Pengasih"], k:1, p:"Al-Alim artinya Maha Mengetahui."},
+  {t:"Al-Khabir artinya ...", o:["Maha Mendengar","Maha Teliti","Maha Pemberi"], k:1, p:"Al-Khabir artinya Maha Teliti / Maha Mengetahui segala sesuatu."},
+  {t:"Azan dikumandangkan untuk ...", o:["Memulai pelajaran","Memanggil salat","Mengajak bermain"], k:1, p:"Azan adalah panggilan untuk salat."},
+  {t:"Jumlah salat fardhu adalah ...", o:["3 waktu","4 waktu","5 waktu"], k:2, p:"Salat fardhu ada 5 waktu."},
+  {t:"Nabi yang membuat kapal besar adalah Nabi ...", o:["Ibrahim","Nuh","Yunus"], k:1, p:"Nabi Nuh A.S membuat kapal besar atas perintah Allah."},
+  {t:"Surah An-Nas termasuk surah ...", o:["Pendek","Panjang","Sangat panjang"], k:0, p:"Surah An-Nas adalah surah pendek."},
+  {t:"Makna penting dari kisah Nabi Nuh adalah ...", o:["Rajin bermain","Patuh pada perintah Allah","Tidak perlu mendengar nasihat"], k:1, p:"Kisah Nabi Nuh mengajarkan kita untuk patuh kepada Allah."},
+  {t:"Azan biasanya dikumandangkan di ...", o:["Pasar","Masjid","Lapangan"], k:1, p:"Azan dikumandangkan di masjid."},
+  {t:"Surah An-Nas memohon perlindungan dari ...", o:["Angin","Setan","Hujan"], k:1, p:"Surah An-Nas meminta perlindungan dari kejahatan setan."},
+  {t:"Al-Alim menunjukkan bahwa Allah mengetahui ...", o:["Sebagian saja","Segala sesuatu","Hal rahasia saja"], k:1, p:"Allah Maha Mengetahui segala sesuatu."},
+  {t:"Nabi Nuh berdakwah selama ... tahun", o:["50","100","950"], k:2, p:"Nabi Nuh berdakwah selama 950 tahun."},
+  {t:"Kita menjawab salam dengan ...", o:["Waalaikumsalam","Assalamualaikum juga","Halo"], k:0, p:"Jawaban salam adalah Waalaikumsalam."},
+  {t:"Salat fardhu pertama pada hari itu adalah ...", o:["Subuh","Dzuhur","Maghrib"], k:0, p:"Salat Subuh adalah salat fardhu pertama."}
+];
+
+// ==========================
+// Load Jawaban dari LocalStorage
+// ==========================
+const savedAnswers = JSON.parse(localStorage.getItem("jawabanPAS2") || "{}");
+
+// ==========================
+// Render Soal
+// ==========================
+let html = "";
+soalData.forEach((s, i) => {
+  html += `<div class='soal'><b>${i+1}. ${s.t}</b><br>`;
+  s.o.forEach((pil, j) => {
+    const checked = savedAnswers[i] == j ? "checked" : "";
+    html += `<label><input type='radio' name='soal${i}' value='${j}' ${checked} onchange='simpanJawaban(${i},${j})'> ${pil}</label><br>`;
+  });
+  html += `</div>`;
+});
+document.getElementById("kuis").innerHTML = html;
+
+// ==========================
+// Simpan Jawaban
+// ==========================
+function simpanJawaban(no, val){
+  savedAnswers[no] = val;
+  localStorage.setItem("jawabanPAS2", JSON.stringify(savedAnswers));
+}
+
+// ==========================
+// Timer 20 Menit
+// ==========================
+let waktu = 20 * 60;
+const timerEl = document.getElementById("timer");
+
+setInterval(() => {
+  let m = Math.floor(waktu / 60);
+  let s = waktu % 60;
+  timerEl.textContent = `${m}:${s < 10 ? "0"+s : s}`;
+  if(waktu > 0) waktu--;
+  else selesai();
+}, 1000);
+
+// ==========================
+// Hitung Nilai + Pembahasan
+// ==========================
+function selesai(){
+  let benar = 0;
+  let pemb = "<h3>Pembahasan:</h3>";
+
+  soalData.forEach((s, i) => {
+    let jw = savedAnswers[i];
+    if(jw == s.k) benar++;
+    pemb += `<div class='pembahasan'><b>${i+1}. ${s.t}</b><br>Jawaban benar: <b>${s.o[s.k]}</b><br>${s.p}</div>`;
+  });
+
+  let nilai = Math.round((benar / soalData.length) * 100);
+
+  document.getElementById("hasil").innerHTML = `
+    <div class='hasil'>
+      <h2>Nilai: ${nilai}</h2>
+      Benar: ${benar} dari ${soalData.length}
+      ${pemb}
+    </div>`;
+}
+</script>
+</body>
+</html>
